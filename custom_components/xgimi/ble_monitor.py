@@ -14,7 +14,7 @@ from homeassistant.components.bluetooth import (
 from homeassistant.components.bluetooth.match import BluetoothCallbackMatcher
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_TOKEN
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 
 from .const import (
     CONF_REMOTE_MAC,
@@ -56,21 +56,20 @@ class BLETokenMonitor:
         )
         _LOGGER.info("Monitoring BLE token updates from remote %s", self.remote_mac)
 
+    @callback
     def _handle_advertisement(self, service_info, _change) -> None:
-        """Schedule token persistence on Home Assistant's event loop."""
+        """Handle advertisements on Home Assistant's event loop."""
         if self._closed or service_info.address.upper() != self.remote_mac:
             return
         manufacturer_data = service_info.manufacturer_data
         if not manufacturer_data or XGIMI_MANUFACTURER_ID not in manufacturer_data:
             return
 
-        self.hass.add_job(
-            self._update_token,
-            manufacturer_data[XGIMI_MANUFACTURER_ID].hex().lower(),
-        )
+        self._update_token(manufacturer_data[XGIMI_MANUFACTURER_ID].hex().lower())
 
+    @callback
     def _update_token(self, token: str) -> None:
-        """Persist a changed token and update the next local advertisement."""
+        """Persist a changed token and update the local advertisement."""
         if self._closed or token == self.entry.data.get(CONF_TOKEN, "").lower():
             return
         token_bytes = bytes.fromhex(token)
