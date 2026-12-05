@@ -37,14 +37,16 @@ async def async_setup_entry(
     config = hass.data[DOMAIN][config_entry.entry_id]
     host = config[CONF_HOST]
     name = config[CONF_NAME]
-    token = config[CONF_TOKEN]
+    token = config_entry.data[CONF_TOKEN]
     mac = config.get(CONF_MAC, "")
 
     unique_id = config_entry.unique_id
     assert unique_id is not None
 
     xgimi_api = XgimiApi(ip=host, command_port=16735, advance_port=16750, alive_port=554,
-                         manufacturer_data=token, mac_address=mac, hass=hass)
+                         manufacturer_data=token, mac_address=mac, hass=hass,
+                         config_entry=config_entry)
+    await xgimi_api.async_setup()
     async_add_entities([XgimiRemote(xgimi_api, name, unique_id)])
 
 
@@ -96,3 +98,8 @@ class XgimiRemote(RemoteEntity):
         """Send a command to one of the devices."""
         for single_command in command:
             await self.xgimi_api.async_send_command(single_command)
+
+    async def async_will_remove_from_hass(self) -> None:
+        """Clean up the Bluetooth callback when the entity is removed."""
+        self.xgimi_api.unregister_bluetooth_callback()
+        await super().async_will_remove_from_hass()

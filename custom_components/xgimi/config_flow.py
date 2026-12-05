@@ -26,7 +26,6 @@ class XgimiConfigFLow(config_entries.ConfigFlow, domain=DOMAIN):
             host = user_input[CONF_HOST]
             name = user_input[CONF_NAME]
             token = user_input[CONF_TOKEN]
-            mac = user_input.get(CONF_MAC, "")
             if not is_host_valid(host):
                 errors[CONF_HOST] = "invalid_host"
             else:

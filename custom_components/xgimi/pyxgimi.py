@@ -5,26 +5,37 @@ from bluez_peripheral.advert import Advertisement
 from time import time
 import logging
 
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import CONF_TOKEN
+from homeassistant.core import HomeAssistant
+
 _LOGGER = logging.getLogger(__name__)
 
 
 class XgimiApi:
-    def __init__(self, ip, command_port, advance_port, alive_port, manufacturer_data, mac_address="", hass=None) -> None:
+    def __init__(
+        self,
+        ip,
+        command_port,
+        advance_port,
+        alive_port,
+        manufacturer_data,
+        mac_address="",
+        hass: HomeAssistant | None = None,
+        config_entry: ConfigEntry | None = None,
+    ) -> None:
         self.ip = ip
         self.command_port = command_port  # 16735
         self.advance_port = advance_port  # 16750
         self.alive_port = alive_port  # 554
-        self.manufacturer_data = manufacturer_data
+        self.manufacturer_data = manufacturer_data.lower()
         self.mac_address = mac_address.upper() if mac_address else ""
         self.hass = hass
+        self.config_entry = config_entry
         self._is_on = False
         self.last_on = time()
         self.last_off = time()
         self._bluetooth_callback = None
-
-        # Register for Bluetooth advertisements if MAC address is provided and hass is available
-        if self.mac_address and self.hass:
-            self._register_bluetooth_callback()
 
         self._command_dict = {
             "ok": "KEYPRESSES:49",
@@ -59,48 +70,57 @@ class XgimiApi:
         self._advance_command = str({"action": 20000, "controlCmd": {"data": "command_holder",
                                     "delayTime": 0, "mode": 5, "time": 0, "type": 0}, "msgid": "2"})
 
-    def _register_bluetooth_callback(self):
-        """Register callback for Bluetooth advertisements."""
-        try:
-            from homeassistant.components.bluetooth import async_register_callback
-            from homeassistant.components.bluetooth.match import BluetoothCallbackMatcher
+    async def async_setup(self) -> None:
+        """Register for BLE advertisements from the configured remote."""
+        if not self.mac_address:
+            return
+        if self.hass is None or self.config_entry is None:
+            raise RuntimeError("Bluetooth token monitoring requires a config entry")
 
-            def _bluetooth_callback(service_info, _change):
-                """Handle Bluetooth advertisement.
-                
-                Args:
-                    service_info: Bluetooth service information
-                    _change: Bluetooth change type (unused but required by callback signature)
-                """
-                # Check if this is our remote
-                if service_info.address.upper() != self.mac_address:
-                    return
+        from homeassistant.components.bluetooth import async_register_callback
+        from homeassistant.components.bluetooth.match import BluetoothCallbackMatcher
 
-                # Check for manufacturer data with ID 70 (0x0046)
-                if service_info.manufacturer_data and 70 in service_info.manufacturer_data:
-                    new_token = service_info.manufacturer_data[70].hex()
-                    # Normalize both tokens to lowercase for comparison
-                    if new_token.lower() != self.manufacturer_data.lower():
-                        _LOGGER.info(
-                            "Detected BLE token rotation for %s. Updating token from %s to %s",
-                            self.mac_address,
-                            self.manufacturer_data,
-                            new_token
-                        )
-                        self.manufacturer_data = new_token
+        self._bluetooth_callback = async_register_callback(
+            self.hass,
+            self._handle_bluetooth_advertisement,
+            BluetoothCallbackMatcher(address=self.mac_address),
+            None,
+        )
+        _LOGGER.info("Registered Bluetooth callback for MAC address: %s", self.mac_address)
 
-            # Register the callback (async_register_callback is safe to call from sync context)
-            self._bluetooth_callback = async_register_callback(
-                self.hass,
-                _bluetooth_callback,
-                BluetoothCallbackMatcher(address=self.mac_address),
-                None,
+    def _handle_bluetooth_advertisement(self, service_info, _change) -> None:
+        """Schedule token updates on Home Assistant's event loop."""
+        if service_info.address.upper() != self.mac_address:
+            return
+        if service_info.manufacturer_data and 70 in service_info.manufacturer_data:
+            assert self.hass is not None
+            self.hass.add_job(
+                self._update_manufacturer_data,
+                service_info.manufacturer_data[70].hex().lower(),
             )
-            _LOGGER.info("Registered Bluetooth callback for MAC address: %s", self.mac_address)
-        except ImportError:
-            _LOGGER.warning("Bluetooth integration not available. Token rotation monitoring disabled.")
-        except Exception as e:
-            _LOGGER.error("Failed to register Bluetooth callback: %s", e)
+
+    def _update_manufacturer_data(self, new_token: str) -> None:
+        """Update and persist the latest token."""
+        assert self.hass is not None and self.config_entry is not None
+        if new_token == self.manufacturer_data:
+            return
+
+        entry_data = {**self.config_entry.data, CONF_TOKEN: new_token}
+        if not self.hass.config_entries.async_update_entry(
+            self.config_entry, data=entry_data
+        ):
+            _LOGGER.error(
+                "Failed to persist BLE token update for remote %s", self.mac_address
+            )
+
+        self.manufacturer_data = new_token
+        _LOGGER.info("Updated BLE token for remote %s", self.mac_address)
+
+    def unregister_bluetooth_callback(self) -> None:
+        """Unregister the BLE advertisement callback."""
+        if self._bluetooth_callback is not None:
+            self._bluetooth_callback()
+            self._bluetooth_callback = None
 
     @property
     def is_on(self) -> bool:

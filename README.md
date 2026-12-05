@@ -22,7 +22,16 @@ Please give me a star :star_struck: if you like it.
 9. Click `DOWNLOAD` in the dialog that just appeared
 10. Restart home assistant
 
-## 🛜Get BLE token
+## 📶 Find the remote's Bluetooth MAC address
+
+The remote's MAC address is optional and is only needed for automatic BLE token monitoring. It is different from the projector's MAC address.
+
+1. In Home Assistant, open **Settings → Devices & Services → Bluetooth → Configure → Advertisement Monitor**.
+2. Press a button on the remote and look for a device named **“BLuetooth 4.0 RC”** or **“XGIMI RC”**. Note its **Address**; this is the remote's MAC address.
+3. If Home Assistant does not detect it, use a BLE scanner such as the **nRF Connect** mobile app. Scan while pressing a remote button, identify the same device name, and note its address.
+4. As another option, put the remote in pairing mode by holding **Back** and **Home** until its indicator flashes, pair it temporarily with a phone, then check the device details for its address. Pair it with the projector again afterward.
+
+## 🛜 Get BLE token
 
 The integration communicates with xgimi projector by UDP using local IP except for the **poweron** command. Once the projector is powered off, the only way to turn up is sending a special ble advertisement. Such a ble advertisement contains a special token called `manufacture data`. The `manufacture data` is **different for each device even for same model**.  
 
@@ -42,25 +51,9 @@ Alternatively, navigate manually:
 
 This view displays all Bluetooth Low Energy (BLE) advertisement packets detected by your Bluetooth adapter.
 
-### 2. Identify the Xgimi Remote MAC Address
+### 2. Filter and Locate the Manufacturer Data
 
-Because the BLE environment may contain dozens of nearby devices, it’s helpful to filter results by MAC address.
-
-If you don’t know the remote’s MAC address:
-
-1. Pair your Xgimi remote temporarily with an Android phone.
-
-   1. To pair the remote, turn off the projector completely or go to another room and simultaneously press and hold the **Back** and **Home** buttons until the indicator light flashes.
-   2. Look for a device with the name **“XGIMI RC”** or **“BLuetooth 4.0 RC”** and pair with it.
-2. In the Bluetooth settings, open **Device details** to find the **MAC address**.
-3. Note down the first three bytes (the prefix). For example, in many cases XGIMI remotes begin with `1C:`.
-4. After that, pair the remote with the projector again.
-
-You can later use this prefix to narrow down advertisements in the HA monitor.
-
-### 3. Filter and Locate the Manufacturer Data
-
-1. In the **Advertisement Monitor**, apply a **MAC prefix filter** (e.g., `1C:`) to reduce noise.
+1. In the **Advertisement Monitor**, filter by the remote's MAC address (or its prefix, such as `1C:`) to reduce noise.
 2. Turn off your projector so that the remote control does not automatically connect to it.
 3. Press the **Power** button on the remote to send a special BLE advertisement frame.
 4. Look for entries where the **Manufacturer data** field is populated and has an entry with ID: `70`. This data is a hexadecimal payload broadcast by the remote and contains the BLE token required by the integration.
@@ -118,7 +111,7 @@ The Xgimi remote control periodically rotates its BLE token for security reasons
 - Ensure power-on commands continue to work after token rotation
 
 **To enable automatic token updates:**
-1. Find your remote's MAC address using the steps in the "Get BLE token" section above
+1. Find your remote's MAC address using the instructions in the "Find the remote's Bluetooth MAC address" section above
 2. Enter the MAC address during integration setup (e.g., `1C:XX:XX:XX:XX:XX`)
 3. The integration will handle token updates automatically in the background
 
