@@ -10,6 +10,7 @@ from homeassistant.core import HomeAssistant
 
 from .const import (
     CONF_ALIVE_PORT,
+    CONF_WAKE_ONLY,
     DEFAULT_ALIVE_PORT,
     DOMAIN,
     WAKE_BACKEND_LOCAL,
@@ -20,7 +21,7 @@ from .runtime import XgimiRuntimeData
 from .wake.exceptions import WakeBackendError
 from .wake.factory import create_wake_backend, wake_backend_config
 
-PLATFORMS: Final[list[Platform]] = [Platform.REMOTE]
+PLATFORMS: Final[list[Platform]] = [Platform.BUTTON, Platform.REMOTE]
 
 XgimiConfigEntry = ConfigEntry[XgimiRuntimeData]
 

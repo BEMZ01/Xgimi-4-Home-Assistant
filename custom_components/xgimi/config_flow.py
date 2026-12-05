@@ -21,6 +21,7 @@ from .const import (
     CONF_SCAN_INTERVAL,
     CONF_WAKE_BACKEND,
     CONF_WAKE_BUTTON,
+    CONF_WAKE_ONLY,
     DEFAULT_ADVERTISEMENT_DURATION,
     DEFAULT_ALIVE_PORT,
     DEFAULT_BLE_INCREMENT,
@@ -338,6 +339,10 @@ class XgimiOptionsFlow(_WakeFlowMixin, config_entries.OptionsFlowWithReload):
                 CONF_DEBUG_LOGGING,
                 default=current.debug_logging,
             ): selector.BooleanSelector(),
+            vol.Required(
+                CONF_WAKE_ONLY,
+                default=self.config_entry.options.get(CONF_WAKE_ONLY, False),
+            ): selector.BooleanSelector(),
         }
 
         adapter_options: list[selector.SelectOptionDict] = []
@@ -404,6 +409,7 @@ class XgimiOptionsFlow(_WakeFlowMixin, config_entries.OptionsFlowWithReload):
                     CONF_ALIVE_PORT: user_input[CONF_ALIVE_PORT],
                     CONF_SCAN_INTERVAL: user_input[CONF_SCAN_INTERVAL],
                     CONF_DEBUG_LOGGING: user_input[CONF_DEBUG_LOGGING],
+                    CONF_WAKE_ONLY: user_input[CONF_WAKE_ONLY],
                 }
                 if current.configured_backend == WAKE_BACKEND_LOCAL:
                     options.update(

@@ -60,6 +60,7 @@
           "bluetooth_adapter": "Local Bluetooth adapter",
           "advertisement_duration": "Advertisement duration",
           "ble_increment": "Increment the BLE token counter",
+          "wake_only": "Show a Power On button only",
           "wake_button": "Wake button"
         },
         "data_description": {
@@ -69,6 +70,7 @@
           "bluetooth_adapter": "Choose a discovered local adapter with BLE advertising support.",
           "advertisement_duration": "How long each local Bluetooth advertisement is registered, from 1 to 10 seconds.",
           "ble_increment": "When enabled, the first send uses the configured token; each later send increments byte 0 modulo 256. The counter is memory-only and resets after restart.",
+          "wake_only": "Replace the remote controls with a stateless Power On button. Use this for projectors that cannot be controlled over the network.",
           "wake_button": "The selected Home Assistant button is pressed once for each wake request."
         }
       }

@@ -60,6 +60,7 @@
           "bluetooth_adapter": "本機藍牙介面卡",
           "advertisement_duration": "廣播持續時間",
           "ble_increment": "遞增 BLE 權杖計數器",
+          "wake_only": "僅顯示開機按鈕",
           "wake_button": "喚醒按鈕"
         },
         "data_description": {
@@ -69,6 +70,7 @@
           "bluetooth_adapter": "請選擇已偵測到且支援 BLE 廣播的本機介面卡。",
           "advertisement_duration": "每次本機藍牙廣播的註冊持續時間，範圍為 1 至 10 秒。",
           "ble_increment": "啟用後，第一次傳送會使用已設定的權杖；之後每次傳送會將位元組 0 遞增（以 256 為模數）。計數器僅存在記憶體中，重新啟動後會重置。",
+          "wake_only": "以無狀態的開機按鈕取代遙控器控制。適用於不支援網路控制的投影機。",
           "wake_button": "每次喚醒請求都會按下所選的 Home Assistant 按鈕一次。"
         }
       }

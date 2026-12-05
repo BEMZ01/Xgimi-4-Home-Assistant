@@ -73,6 +73,10 @@ Options Flow settings:
 * Local bluetooth adapter
 * Advertisement duration
 * Incremental BLE token counter, see [issue 38](https://github.com/manymuch/Xgimi-4-Home-Assistant/issues/38)
+* **Show a Power On button only**: replace the remote entity with a stateless
+  wake button for projectors that do not support this integration's network
+  controls. This setting is manual; network reachability alone cannot determine
+  whether power-off commands are supported.
 
 
 ## Options and diagnostics

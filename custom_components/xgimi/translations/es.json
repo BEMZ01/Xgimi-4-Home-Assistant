@@ -60,6 +60,7 @@
           "bluetooth_adapter": "Adaptador Bluetooth local",
           "advertisement_duration": "Duración de la publicidad",
           "ble_increment": "Incrementar el contador del token BLE",
+          "wake_only": "Mostrar solo un botón de encendido",
           "wake_button": "Botón de activación"
         },
         "data_description": {
@@ -69,6 +70,7 @@
           "bluetooth_adapter": "Elige un adaptador local descubierto compatible con publicidad BLE.",
           "advertisement_duration": "Tiempo que se registra cada anuncio Bluetooth local, entre 1 y 10 segundos.",
           "ble_increment": "Al activarlo, el primer envío usa el token configurado y cada envío posterior incrementa el byte 0 módulo 256. El contador solo está en memoria y se reinicia al reiniciar Home Assistant.",
+          "wake_only": "Sustituye los controles remotos por un botón de encendido sin estado. Úsalo si el proyector no admite controles por red.",
           "wake_button": "El botón de Home Assistant seleccionado se pulsa una vez por cada solicitud de activación."
         }
       }

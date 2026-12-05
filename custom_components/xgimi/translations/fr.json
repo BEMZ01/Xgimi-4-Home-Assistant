@@ -60,6 +60,7 @@
           "bluetooth_adapter": "Adaptateur Bluetooth local",
           "advertisement_duration": "Durée de la publicité",
           "ble_increment": "Incrémenter le compteur du token BLE",
+          "wake_only": "Afficher uniquement un bouton d’allumage",
           "wake_button": "Bouton de réveil"
         },
         "data_description": {
@@ -69,6 +70,7 @@
           "bluetooth_adapter": "Choisissez un adaptateur local détecté compatible avec la publicité BLE.",
           "advertisement_duration": "Durée d’enregistrement de chaque publicité Bluetooth locale, de 1 à 10 secondes.",
           "ble_increment": "Lorsqu’il est activé, le premier envoi utilise le token configuré et chaque envoi suivant incrémente l’octet 0 modulo 256. Le compteur reste en mémoire et est réinitialisé après un redémarrage.",
+          "wake_only": "Remplace les commandes de la télécommande par un bouton d’allumage sans état. À utiliser si le projecteur ne peut pas être contrôlé par le réseau.",
           "wake_button": "Le bouton Home Assistant sélectionné est pressé une fois par demande de réveil."
         }
       }
